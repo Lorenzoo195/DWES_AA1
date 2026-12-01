@@ -1,9 +1,7 @@
-# Documentación del Proyecto: API REST "PeakTech"
+# Documentación Técnica: API REST "PeakTech"
 
-**Actividad de Aprendizaje 1 — DWES (Desarrollo Web en Entorno Servidor)**  
-**Centro:** San Valero / SEAS (Zaragoza)  
-**Alumno:** Lorenzo (Usuario: `a19949`)  
-**Repositorio GitHub:** [DWES_AA1](https://github.com/Lorenzoo195/DWES_AA1.git)  
+**Autor:** Lorenzo (`a19949` — Entorno principal PRE: puertos `1994` / `4991`)  
+**Repositorio:** [DWES_AA1](https://github.com/Lorenzoo195/DWES_AA1.git)  
 
 ---
 
@@ -12,7 +10,7 @@
 **PeakTech** es una API RESTful desarrollada sobre **ASP.NET Core (.NET 10)** orientada a la gestión integral de un comercio electrónico especializado en ropa técnica y equipamiento de montaña de alto rendimiento.
 
 La plataforma gestiona el ciclo completo de negocio:
-- Catálogo de prendas técnicas (categorías, impermeabilidad, tallas, stock y precios).
+- Catálogo de prendas técnicas (categorías, impermeabilidad, stock y precios).
 - Gestión de clientes y fidelización al club de montaña (`EsSocioClub`).
 - Registro y procesamiento de pedidos con cálculo de totales y estado de pago.
 - Detalle de líneas de pedido (relación `N:M` entre pedidos y prendas con congelación de precio unitario).
@@ -24,32 +22,35 @@ La plataforma gestiona el ciclo completo de negocio:
 
 - **Framework:** .NET 10.0 (ASP.NET Core Web API).
 - **Acceso a Datos:** **ADO.NET Puro** mediante `Microsoft.Data.SqlClient`, utilizando `SqlConnection`, `SqlCommand` y `SqlDataReader`, garantizando un control granular del rendimiento, transacciones y consultas SQL parametrizadas para prevenir inyecciones SQL.
-- **Patrón de Arquitectura:** **Patrón Repositorio** (Repository Pattern). Las interfaces (`IPrendaRepository`, `IClienteRepository`, `IPedidoRepository`, `ILineaPedidoRepository`, `IEnvioRepository`) desacoplan los controladores de la infraestructura de base de datos y se registran como servicios *Scoped* mediante Inyección de Dependencias en `Program.cs`.
+- **Patrón de Arquitectura y Clean Code:** 
+  - **Patrón Repositorio** (Repository Pattern): Las interfaces (`IPrendaRepository`, `IClienteRepository`, `IPedidoRepository`, `ILineaPedidoRepository`, `IEnvioRepository`) desacoplan los controladores de la infraestructura de base de datos.
+  - **Método de Extensión de Servicios (`RepositoryExtensions.cs`):** Toda la inyección de dependencias de los repositorios se encapsula de forma limpia mediante `builder.Services.AddRepositories(connectionString!)`, manteniendo `Program.cs` compacto y declarativo.
+- **Seguridad en Swagger:** Swagger UI se habilita automáticamente en Desarrollo (`Development`) y Preproducción (`Staging`), pero queda deshabilitado en Producción (`Production`) mediante `if (!app.Environment.IsProduction())`.
 - **Motor de Base de Datos:** **Microsoft SQL Server 2022** (edición Express) desplegado sobre contenedor Docker.
 - **Contenedores y Orquestación:** 
-  - `Dockerfile` con compilación multi-etapa (*multi-stage build*) sobre imágenes oficiales de .NET 10 SDK y Runtime Linux, reduciendo drásticamente el peso de la imagen final.
-  - `docker-compose.yml` para orquestar la API y la base de datos dentro de una red privada (`red_tienda`) con volumen persistente (`db_data`).
+  - `Dockerfile` con compilación multi-etapa (*multi-stage build*) sobre imágenes oficiales de .NET 10 SDK y Runtime Linux, reduciendo el peso de la imagen final.
+  - `.dockerignore` para excluir compilaciones locales (`bin/`, `obj/`), historial `.git/` y archivos `.env` con credenciales antes de construir la imagen.
+  - `docker-compose.yml` para orquestar la API y la base de datos dentro de una red privada (`red_tienda`) con volúmenes persistentes aislados por entorno mediante `COMPOSE_PROJECT_NAME`.
 - **Control de Versiones y Metodología:**
   - Metodología **GitFlow** con ramas troncales (`main`, `develop`) y ramas de trabajo (`feature/entities`, `feature/dtos`, `feature/database-setup`, `feature/repositories`, `feature/controller`).
-  - **GitHub Actions:** Pipeline de Integración Continua (`.github/workflows/ci.yml`) que compila la solución en cada push o pull request hacia `main` o `develop`.
+  - **GitHub Actions:** Pipeline de Integración Continua (`.github/workflows/ci.yml`) con versiones fijadas de runner (`ubuntu-24.04`) y SDK (`10.0.401`) para compilar y validar la imagen de Docker en cada push o pull request a `main` o `develop`.
 
 ---
 
 ## 3. Estrategia de Entornos y Puertos (Twelve-Factor App)
 
-Siguiendo las buenas prácticas industriales de la metodología **Twelve-Factor App** (Factores III, V y X: configuración desacoplada del código fuente, artefacto único inmutable y paridad estricta entre entornos), la aplicación cuenta con **3 perfiles de ejecución** totalmente configurados:
+Siguiendo las buenas prácticas industriales de la metodología **Twelve-Factor App** (Factores III, V y X: configuración desacoplada del código fuente, artefacto único inmutable y paridad estricta entre entornos), la aplicación cuenta con **2 entornos Docker aislados** mediante `COMPOSE_PROJECT_NAME` (**PRE** y **PRO**), reutilizando la misma imagen `api`, además de un perfil local **DEV** para depuración con `F5` conectado contra la base de datos de PRE (`4991`):
 
-| Entorno | Archivo `.env` | Puerto HTTP API | Puerto HTTPS API | Puerto BD Host | Perfil ASP.NET Core | URL Swagger |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DEV** (Desarrollo) | `dev.env` | `1993` | `7993` | `3991` | `Development` | `https://localhost:7993/swagger` |
-| **PRE** (Preproducción - **Oficial Alumno**) | `pre.env` (o `.env`) | **`1994`** | **`7994`** | **`4991`** | `Staging` | **`http://localhost:1994/swagger`** |
-| **PRO** (Producción) | `pro.env` | `1995` | `7995` | `5991` | `Production` | `https://localhost:7995/swagger` |
+| Entorno | Archivo `.env` | Proyecto Docker | Puerto HTTP API | Puerto HTTPS API (Local) | Puerto BD Host | Perfil ASP.NET Core | Swagger UI |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **DEV** (Depuración local `F5`) | *(Usa BD de PRE)* | — | `1993` | `7993` | `4991` (BD PRE) | `Development` | Activo (`https://localhost:7993/swagger`) |
+| **PRE** (Preproducción - Principal) | `.env.pre` | `dwes-pre` | **`1994`** | **`7994`** | **`4991`** | `Staging` | Activo (**`http://localhost:1994/swagger`**) |
+| **PRO** (Producción) | `.env.pro` | `dwes-pro` | `1995` | `7995` | `5991` | `Production` | Deshabilitado por seguridad |
 
-### Asignación de Puertos según la Rúbrica Oficial:
-- **Matrícula del Alumno:** `a19949`.
-- **Puerto de la API en el Host:** Las cuatro últimas cifras $\rightarrow$ **`1994`**.
-- **Puerto de la Base de Datos en el Host:** Las mismas cifras en orden inverso $\rightarrow$ **`4991`**.
-- El entorno oficial por defecto para evaluación en Docker es **PRE (Preproducción)**, cumpliendo con exactitud la asignación de puertos solicitada.
+### Convención de Puertos y Aislamiento:
+- Cada entorno opera en una red privada Docker independiente con su propio volumen persistente de SQL Server (`dwes-pre_db_data` y `dwes-pro_db_data`), evitando colisiones de datos o credenciales.
+- El entorno **PRE** (`1994` API / `4991` BD) actúa como entorno principal de integración y pruebas con Swagger habilitado.
+- El entorno **PRO** (`1995` API / `5991` BD) replica la configuración de producción con credenciales dedicadas y Swagger deshabilitado.
 
 ---
 
@@ -147,7 +148,6 @@ La API ofrece operaciones completas de lectura, creación, actualización y borr
 - `POST /api/prenda`: Crea una nueva prenda validando el DTO (`201 CreatedAtAction`).
 - `PUT /api/prenda/{id}`: Actualiza una prenda existente (`204 NoContent`).
 - `DELETE /api/prenda/{id}`: Elimina una prenda del catálogo (`204 NoContent`).
-- `GET /api/prenda/estadisticas`: **Endpoint Agregado** (precio medio, prenda más cara, prenda más barata y total de stock).
 
 ### 6.2. Clientes (`/api/cliente`)
 - `GET /api/cliente`: Listado con filtro opcional `?esSocio=true|false`.
@@ -167,7 +167,6 @@ La API ofrece operaciones completas de lectura, creación, actualización y borr
 - `DELETE /api/pedido/{id}`: Cancelación de pedido.
 - `GET /api/pedido/{id}/lineas`: Consulta las líneas de compra asociadas al pedido.
 - `GET /api/pedido/{id}/envios`: Consulta los envíos logísticos asignados al pedido.
-- `GET /api/pedido/estadisticas`: **Endpoint Agregado** (facturación total acumulada, importe medio por pedido, recuento de pedidos pagados vs pendientes).
 
 ### 6.4. Líneas de Pedido (`/api/lineapedido`) y Envíos (`/api/envio`)
 - Endpoints CRUD dedicados para gestión de líneas y expediciones logísticas.
@@ -178,7 +177,7 @@ La API ofrece operaciones completas de lectura, creación, actualización y borr
 
 La solución admite dos modalidades de trabajo perfectamente armonizadas:
 
-### Modalidad 1: Orquestación Completa con Docker Compose (Recomendada para Evaluación)
+### Modalidad 1: Orquestación Completa con Docker Compose (Recomendada)
 
 Esta modalidad levanta la API y la base de datos en contenedores Linux idénticos a los de producción:
 
@@ -188,34 +187,31 @@ Esta modalidad levanta la API y la base de datos en contenedores Linux idéntico
    cd DWES_AA1
    ```
 
-2. **Levantar los servicios en el entorno oficial (PRE - Puertos 1994 / 4991):**
+2. **Levantar los servicios en el entorno de Preproducción (PRE - Puertos 1994 / 4991):**
    ```powershell
-   docker compose up -d
+   docker compose --env-file .env.pre up -d --build
    ```
-   *(Si se desea arrancar otro entorno específico mediante el parámetro `--env-file`):*
-   - Entorno DEV: `docker compose --env-file dev.env up -d`
-   - Entorno PRO: `docker compose --env-file pro.env up -d`
+   *(Para levantar el entorno de Producción PRO en los puertos `1995` / `5991`, con Swagger deshabilitado):*
+   ```powershell
+   docker compose --env-file .env.pro up -d
+   ```
 
-3. **Inicializar la Base de Datos (Solo la primera vez):**
+3. **Inicializar la Base de Datos (Solo la primera vez por entorno):**
    - Abrir el archivo `DB/createDB.sql` en Visual Studio Code.
    - Conectar con la extensión *SQL Server (mssql)* utilizando:
-     - **Server:** `localhost`
-     - **Port:** `4991` (Puerto oficial de PRE)
-     - **User:** `sa`
-     - **Password:** `YourPassword123!`
-     - **Trust server certificate:** Activado
-   - Ejecutar el script (**Execute Query** / `Ctrl + Shift + E`). Creará la base de datos `TiendaRopaDb`, las 5 tablas y los registros de prueba.
+     - **En PRE:** Server `localhost`, Port `4991`, User `sa`, Password `YourPassword123!`, *Trust server certificate* activado.
+     - **En PRO:** Server `localhost`, Port `5991`, User `sa`, Password `ProdSuperSecurePass2026!`, *Trust server certificate* activado.
+   - Seleccionar todo (`Ctrl + A`) y ejecutar el script (**Execute Query** / `Ctrl + Shift + E`). Creará la base de datos `TiendaRopaDb`, las 5 tablas limpias y los 3 registros de prueba para cada una de las entidades.
 
 4. **Acceder a la Documentación Interactiva (Swagger UI):**
    Abrir en el navegador:
    ```
    http://localhost:1994/swagger
    ```
-   *(La raíz `http://localhost:1994` redirige automáticamente a `/swagger`).*
 
 5. **Recompilar tras modificar código:**
    ```powershell
-   docker compose up -d --build
+   docker compose --env-file .env.pre up -d --build
    ```
 
 ---
@@ -224,23 +220,23 @@ Esta modalidad levanta la API y la base de datos en contenedores Linux idéntico
 
 Esta modalidad permite ejecutar la API directamente sobre Windows con soporte de depuración con puntos de interrupción (`F5`) o ejecución mediante la CLI de .NET, conectando contra la base de datos en Docker:
 
-1. **Asegurar que la base de datos está encendida en Docker:**
+1. **Asegurar que la base de datos de PRE está encendida en Docker (`4991`):**
    ```powershell
-   docker compose up -d db
+   docker compose --env-file .env.pre up -d db
    ```
-   *(No es necesario levantar el contenedor `api_tienda` para depurar en local).*
+   *(No es necesario levantar el contenedor de la API para depurar en local).*
 
 2. **Opción 2A — Depuración con Visual Studio Code (`F5`):**
    - Pulsar `Ctrl + Shift + D` (panel *Run and Debug*).
    - Seleccionar en el desplegable superior el perfil deseado:
      - **`DEV`**: Escucha en `https://localhost:7993` y `http://localhost:1993`
      - **`PRE`**: Escucha en `https://localhost:7994` y `http://localhost:1994`
-     - **`PRO`**: Escucha en `https://localhost:7995` y `http://localhost:1995`
-   - Pulsar `F5`. VS Code compilará, iniciará el proceso con depurador y abrirá automáticamente el navegador en la URL de Swagger.
+     - **`PRO`**: Escucha en `https://localhost:7995` y `http://localhost:1995` *(Swagger deshabilitado)*
+   - Pulsar `F5`. VS Code compilará, iniciará el proceso con depurador y abrirá automáticamente el navegador en Swagger (en `DEV` y `PRE`).
 
 3. **Opción 2B — Ejecución por consola con `dotnet run`:**
    ```powershell
-   # Ejecutar en perfil Desarrollo
+   # Ejecutar en perfil Desarrollo (recomendado en local para no chocar con Docker)
    dotnet run --launch-profile DEV
 
    # Ejecutar en perfil Preproducción
@@ -250,14 +246,7 @@ Esta modalidad permite ejecutar la API directamente sobre Windows con soporte de
    dotnet run --launch-profile PRO
    ```
 
-4. **Soporte HTTPS y Certificados:**
-   - La API cuenta con redirección forzada a HTTPS vía middleware (`app.UseHttpsRedirection()`).
-   - El certificado local se gestiona con la herramienta oficial de .NET:
-     ```powershell
-     dotnet dev-certs https --trust
-     ```
-
-5. **Ajuste Técnico en Producción (`appsettings.Production.json`):**
+4. **Ajuste Técnico en Producción (`appsettings.Production.json`):**
    Para permitir que VS Code y los monitores capturen la dirección de enlace en producción sin romper la directiva de logs silenciosos (`Warning`), se habilitó la categoría de ciclo de vida del servidor:
    ```json
    {
@@ -270,3 +259,24 @@ Esta modalidad permite ejecutar la API directamente sobre Windows con soporte de
      }
    }
    ```
+
+---
+
+## 8. Mini-guía de uso rápido (Comandos del día a día)
+
+Resumen de los comandos habituales para operar los entornos Docker y depurar en local sin conflictos de puertos:
+
+| ¿Qué quieres hacer? | Comando |
+| :--- | :--- |
+| **Levantar PRE completo** (API `1994` + BD `4991`, compilando imagen) | `docker compose --env-file .env.pre up -d --build` |
+| **Levantar PRO completo** (API `1995` sin Swagger + BD `5991`) | `docker compose --env-file .env.pro up -d` |
+| **Encender solo la BD de PRE** (para programar y depurar con `F5`) | `docker compose --env-file .env.pre up -d db` |
+| **Parar un entorno SIN borrar datos** (conserva el volumen SQL) | `docker compose --env-file .env.pre down` |
+| **Parar y BORRAR la BD de un entorno** (empezar de cero) | `docker compose --env-file .env.pro down -v` |
+| **Ver contenedores encendidos y sus puertos** | `docker ps` |
+| **Ver los logs de la API o de SQL Server** | `docker logs dwes-pre-api-1` *(o `dwes-pre-db-1`)* |
+| **Arrancar en local por consola sin chocar con Docker** | `dotnet run --launch-profile DEV` |
+
+### Regla rápida para evitar conflictos de puertos:
+- **Si vas a depurar con `F5` en VS Code:** elige el perfil **`DEV`** (`https://localhost:7993/swagger`), que apunta a la BD de PRE (`4991`) y nunca choca con la API de Docker (`1994`).
+- **Si quieres probar la API en Docker:** entra directamente a `http://localhost:1994/swagger` (en PRE) o `http://localhost:1995/api/Prenda` (en PRO, donde Swagger está cerrado).
