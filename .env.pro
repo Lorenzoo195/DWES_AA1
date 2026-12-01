@@ -1,5 +1,6 @@
 # Entorno PRO (Produccion)
-ENV_FILE=pro.env
+COMPOSE_PROJECT_NAME=dwes-pro
+ENV_FILE=.env.pro
 API_PORT=1995
 DB_PORT=5991
 
