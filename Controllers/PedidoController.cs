@@ -28,14 +28,14 @@ public class PedidoController : ControllerBase
     {
         var pedidos = await _pedidoRepository.GetAllAsync();
 
-        if (filter.pagado.HasValue)
+        if (filter.Pagado.HasValue)
         {
-            pedidos = pedidos.Where(p => p.Pagado == filter.pagado.Value).ToList();
+            pedidos = pedidos.Where(p => p.Pagado == filter.Pagado.Value).ToList();
         }
 
-        if (filter.masRecientesPrimero.HasValue)
+        if (filter.MasRecientesPrimero.HasValue)
         {
-            if (filter.masRecientesPrimero.Value)
+            if (filter.MasRecientesPrimero.Value)
             {
                 pedidos = pedidos.OrderByDescending(p => p.Fecha).ToList();
             }
