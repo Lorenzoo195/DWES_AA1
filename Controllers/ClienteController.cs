@@ -10,10 +10,13 @@ namespace Controllers;
 public class ClienteController : ControllerBase
 {
     private readonly IClienteRepository _repository;
+    private readonly IPedidoRepository _pedidoRepository;
 
-    public ClienteController(IClienteRepository repository)
+    public ClienteController(IClienteRepository repository, IPedidoRepository pedidoRepository)
     {
         _repository = repository;
+        _pedidoRepository = pedidoRepository;
+
     }
 
     [HttpGet]
@@ -82,4 +85,14 @@ public class ClienteController : ControllerBase
         return NoContent();
     }
     
+    [HttpGet("{id}/pedidos")]
+    public async Task<ActionResult<List<Pedido>>> GetPedidosByCliente([FromRoute] int id)    {
+        var cliente = await _repository.GetByIdAsync(id);
+        if (cliente == null)
+        {
+            return NotFound();
+        }
+        var pedidos = await _pedidoRepository.GetByClienteIdAsync(id);
+        return Ok(pedidos);
+    } 
 }
