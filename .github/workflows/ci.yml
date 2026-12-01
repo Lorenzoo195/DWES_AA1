@@ -1,4 +1,4 @@
-name: .NET Core CI
+name: .NET CI
 
 on:
   push:
@@ -8,20 +8,21 @@ on:
 
 jobs:
   build:
-    name: Build & Verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+    - uses: actions/checkout@v4
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '10.0.x'
+        dotnet-version: '10.0.401'
 
-    - name: Restore dependencies
+    - name: Restore
       run: dotnet restore "DWES - AA1.csproj"
 
-    - name: Build project
+    - name: Build
       run: dotnet build "DWES - AA1.csproj" --no-restore --configuration Release
+
+    - name: Build Docker image
+      run: docker build -t api .

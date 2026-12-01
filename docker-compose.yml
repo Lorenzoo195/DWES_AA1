@@ -2,7 +2,7 @@ services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
     env_file:
-      - ${ENV_FILE:-.env}
+      - ${ENV_FILE:-.env.pre}
     ports:
       - "${DB_PORT}:1433"
     volumes:
@@ -11,9 +11,10 @@ services:
       - red_tienda
 
   api:
+    image: api
     build: .
     env_file:
-      - ${ENV_FILE:-.env}
+      - ${ENV_FILE:-.env.pre}
     ports:
       - "${API_PORT}:8080"
     depends_on:
