@@ -11,8 +11,6 @@ public class Pedido
     public bool Pagado { get; set; } = false;
 
     public int ClienteId { get; set; }
-
-    [ForeignKey("ClienteId")]
     public Cliente? Cliente { get; set; }
 
     public List<LineaPedido> Lineas { get; set; } = new();

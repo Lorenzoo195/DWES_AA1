@@ -1,5 +1,6 @@
 using Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Models;
 using DTOs;
 
@@ -76,8 +77,15 @@ public class PedidoController : ControllerBase
             Fecha = DateTime.Now
         };
 
-        await _pedidoRepository.AddAsync(nuevoPedido);
-        return CreatedAtAction(nameof(GetById), new { id = nuevoPedido.Id }, nuevoPedido);
+        try
+        {
+            await _pedidoRepository.AddAsync(nuevoPedido);
+            return CreatedAtAction(nameof(GetById), new { id = nuevoPedido.Id }, nuevoPedido);
+        }
+        catch (SqlException ex) when (ex.Number == 547)
+        {
+            return BadRequest("El ID relacionado no existe.");
+        }
     }
 
     [HttpPut("{id}")]
@@ -99,8 +107,15 @@ public class PedidoController : ControllerBase
         pedido.Pagado = dto.Pagado;
         pedido.ClienteId = dto.ClienteId;
 
-        await _pedidoRepository.UpdateAsync(pedido);
-        return NoContent();
+        try
+        {
+            await _pedidoRepository.UpdateAsync(pedido);
+            return NoContent();
+        }
+        catch (SqlException ex) when (ex.Number == 547)
+        {
+            return BadRequest("El ID relacionado no existe.");
+        }
     }
 
     [HttpDelete("{id}")]
@@ -112,8 +127,15 @@ public class PedidoController : ControllerBase
             return NotFound();
         }
 
-        await _pedidoRepository.DeleteAsync(id);
-        return NoContent();
+        try
+        {
+            await _pedidoRepository.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (SqlException ex) when (ex.Number == 547)
+        {
+            return Conflict("No se puede eliminar porque tiene registros asociados.");
+        }
     }
 
     [HttpGet("{id}/lineaspedido")]

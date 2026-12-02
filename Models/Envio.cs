@@ -11,7 +11,5 @@ public class Envio
     public bool Entregado { get; set; } = false;
 
     public int PedidoId { get; set; }
-
-    [ForeignKey("PedidoId")]
     public Pedido? Pedido { get; set; }
 }

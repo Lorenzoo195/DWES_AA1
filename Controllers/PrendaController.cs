@@ -1,5 +1,6 @@
 using Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Models;
 using DTOs;
 
@@ -101,7 +102,14 @@ public class PrendaController : ControllerBase
         {
             return NotFound();
         }
-        await _repository.DeleteAsync(id);
-        return NoContent();
+        try
+        {
+            await _repository.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (SqlException ex) when (ex.Number == 547)
+        {
+            return Conflict("No se puede eliminar porque tiene registros asociados.");
+        }
     }
 }

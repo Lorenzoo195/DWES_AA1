@@ -1,4 +1,4 @@
-# Documentación Técnica: API REST "PeakTech"
+# Documentación Técnica: API REST
 
 **Autor:** Lorenzo (`a19949` — Entorno principal PRE: puertos `1994` / `4991`)  
 **Repositorio:** [DWES_AA1](https://github.com/Lorenzoo195/DWES_AA1.git)  
@@ -270,12 +270,15 @@ Resumen de los comandos habituales para operar los entornos Docker y depurar en 
 | :--- | :--- |
 | **Levantar PRE completo** (API `1994` + BD `4991`, compilando imagen) | `docker compose --env-file .env.pre up -d --build` |
 | **Levantar PRO completo** (API `1995` sin Swagger + BD `5991`) | `docker compose --env-file .env.pro up -d` |
-| **Encender solo la BD de PRE** (para programar y depurar con `F5`) | `docker compose --env-file .env.pre up -d db` |
 | **Parar un entorno SIN borrar datos** (conserva el volumen SQL) | `docker compose --env-file .env.pre down` |
 | **Parar y BORRAR la BD de un entorno** (empezar de cero) | `docker compose --env-file .env.pro down -v` |
-| **Ver contenedores encendidos y sus puertos** | `docker ps` |
+| **Ver contenedores encendidos / todos (incluidos parados)** | `docker ps` / `docker ps -a` |
+| **Arrancar o parar un contenedor concreto (equivalente a Play/Stop)** | `docker start dwes-pre-db-1` / `docker stop dwes-pre-api-1` |
+| **Arrancar o parar solo un servicio con Compose (`db` o `api`)** | `docker compose --env-file .env.pre up -d db` / `stop api` |
 | **Ver los logs de la API o de SQL Server** | `docker logs dwes-pre-api-1` *(o `dwes-pre-db-1`)* |
 | **Arrancar en local por consola sin chocar con Docker** | `dotnet run --launch-profile DEV` |
+
+> **Nota (`docker start` vs `docker run`):** `docker run` crea un contenedor nuevo desde cero a partir de una imagen; para encender un contenedor ya existente que está parado se usa `docker start <nombre_o_id>` (y `docker stop <nombre_o_id>` para pararlo).
 
 ### Regla rápida para evitar conflictos de puertos:
 - **Si vas a depurar con `F5` en VS Code:** elige el perfil **`DEV`** (`https://localhost:7993/swagger`), que apunta a la BD de PRE (`4991`) y nunca choca con la API de Docker (`1994`).

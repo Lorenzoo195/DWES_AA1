@@ -9,12 +9,8 @@ public class LineaPedido
     public decimal PrecioUnitario { get; set; }
 
     public int PedidoId { get; set; }
-
-    [ForeignKey("PedidoId")]
     public Pedido? Pedido { get; set; }
 
     public int PrendaId { get; set; }
-
-    [ForeignKey("PrendaId")]
     public Prenda? Prenda { get; set; }
 }

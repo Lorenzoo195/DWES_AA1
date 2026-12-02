@@ -1,5 +1,6 @@
 using Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Models;
 using DTOs;
 
@@ -43,8 +44,15 @@ public class LineaPedidoController : ControllerBase
             PrendaId = dto.PrendaId
         };
 
-        await _lineaRepository.AddAsync(nuevaLinea);
-        return CreatedAtAction(nameof(GetById), new { id = nuevaLinea.Id }, nuevaLinea);
+        try
+        {
+            await _lineaRepository.AddAsync(nuevaLinea);
+            return CreatedAtAction(nameof(GetById), new { id = nuevaLinea.Id }, nuevaLinea);
+        }
+        catch (SqlException ex) when (ex.Number == 547)
+        {
+            return BadRequest("El ID relacionado no existe.");
+        }
     }
 
     [HttpDelete("{id}")]

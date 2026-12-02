@@ -1,5 +1,6 @@
 using Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Models;
 using DTOs;
 
@@ -53,8 +54,15 @@ public class EnvioController : ControllerBase
             Entregado = dto.Entregado,
             PedidoId = dto.PedidoId
         };
-        await _envioRepository.AddAsync(nuevoEnvio);
-        return CreatedAtAction(nameof(GetById), new {id = nuevoEnvio.Id}, nuevoEnvio);
+        try
+        {
+            await _envioRepository.AddAsync(nuevoEnvio);
+            return CreatedAtAction(nameof(GetById), new {id = nuevoEnvio.Id}, nuevoEnvio);
+        }
+        catch (SqlException ex) when (ex.Number == 547)
+        {
+            return BadRequest("El ID relacionado no existe.");
+        }
     }
 
     [HttpPut("{id}")]
@@ -73,8 +81,15 @@ public class EnvioController : ControllerBase
         envio.Coste = dto.Coste;
         envio.Entregado = dto.Entregado;
         envio.PedidoId = dto.PedidoId;
-        await _envioRepository.UpdateAsync(envio);
-        return NoContent();
+        try
+        {
+            await _envioRepository.UpdateAsync(envio);
+            return NoContent();
+        }
+        catch (SqlException ex) when (ex.Number == 547)
+        {
+            return BadRequest("El ID relacionado no existe.");
+        }
     }
 
     [HttpDelete("{id}")]
