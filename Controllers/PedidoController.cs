@@ -163,4 +163,23 @@ public class PedidoController : ControllerBase
         var envios = await _envioRepository.GetByPedidoIdAsync(id);
         return Ok(envios);
     }
+    [HttpGet("estadisticas")]
+    public async Task<IActionResult> GetEstadisticas()
+    {
+        var pedidos = await _pedidoRepository.GetAllAsync();
+        bool hayDatos = pedidos.Any();
+
+        var estadisticas = new
+        {
+            TotalPedidos = pedidos.Count,
+            FacturacionTotal = pedidos.Sum(p => p.Total),
+            ImporteMedio = hayDatos ? Math.Round(pedidos.Average(p => p.Total), 2) : 0m,
+            ImporteMaximo = hayDatos ? pedidos.Max(p => p.Total) : 0m,
+            ImporteMinimo = hayDatos ? pedidos.Min(p => p.Total) : 0m,
+            PedidosPagados = pedidos.Count(p => p.Pagado),
+            PedidosPendientes = pedidos.Count(p => !p.Pagado)
+        };
+
+        return Ok(estadisticas);
+    }
 }

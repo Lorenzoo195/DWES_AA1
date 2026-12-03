@@ -112,4 +112,30 @@ public class PrendaController : ControllerBase
             return Conflict("No se puede eliminar porque tiene registros asociados.");
         }
     }
+    [HttpGet("estadisticas")]
+    public async Task<IActionResult> GetEstadisticas()
+    {
+        var prendas = await _repository.GetAllAsync();
+        bool hayDatos = prendas.Any();
+
+        var estadisticas = new
+        {
+            TotalPrendas = prendas.Count,
+            StockTotal = prendas.Sum(p => p.Stock),
+            PrecioMedio = hayDatos ? Math.Round(prendas.Average(p => p.Precio), 2) : 0m,
+            PrecioMaximo = hayDatos ? prendas.Max(p => p.Precio) : 0m,
+            PrecioMinimo = hayDatos ? prendas.Min(p => p.Precio) : 0m,
+            PorCategoria = prendas
+                .GroupBy(p => p.Categoria)
+                .Select(g => new
+                {
+                    Categoria = g.Key,
+                    Cantidad = g.Count(),
+                    StockCategoria = g.Sum(p => p.Stock)
+                })
+                .ToList()
+        };
+
+        return Ok(estadisticas);
+    }
 }
