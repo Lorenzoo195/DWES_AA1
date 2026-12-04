@@ -1,13 +1,14 @@
 # Documentación Técnica: API REST
 
 **Autor:** Lorenzo (`a19949` — Entorno principal PRE: puertos `1994` / `4991`)  
-**Repositorio:** [DWES_AA1](https://github.com/Lorenzoo195/DWES_AA1.git)  
+**Repositorio GitHub:** [DWES_AA1](https://github.com/Lorenzoo195/DWES_AA1.git)  
+**Imagen Docker Hub:** [`lorenzo080/c3-api:1.0`](https://hub.docker.com/r/lorenzo080/c3-api)  
 
 ---
 
 ## 1. Propósito y Dominio del Proyecto
 
-**PeakTech** es una API RESTful desarrollada sobre **ASP.NET Core (.NET 10)** orientada a la gestión integral de un comercio electrónico especializado en ropa técnica y equipamiento de montaña de alto rendimiento.
+**C3** es una API RESTful desarrollada sobre **ASP.NET Core (.NET 10)** orientada a la gestión integral de un comercio electrónico especializado en ropa técnica y equipamiento de montaña de alto rendimiento.
 
 La plataforma gestiona el ciclo completo de negocio:
 - Catálogo de prendas técnicas (categorías, impermeabilidad, stock y precios).
@@ -39,7 +40,7 @@ La plataforma gestiona el ciclo completo de negocio:
 
 ## 3. Estrategia de Entornos y Puertos (Twelve-Factor App)
 
-Siguiendo las buenas prácticas industriales de la metodología **Twelve-Factor App** (Factores III, V y X: configuración desacoplada del código fuente, artefacto único inmutable y paridad estricta entre entornos), la aplicación cuenta con **2 entornos Docker aislados** mediante `COMPOSE_PROJECT_NAME` (**PRE** y **PRO**), reutilizando la misma imagen `api`, además de un perfil local **DEV** para depuración con `F5` conectado contra la base de datos de PRE (`4991`):
+Siguiendo las buenas prácticas industriales de la metodología **Twelve-Factor App** (Factores III, V y X: configuración desacoplada del código fuente, artefacto único inmutable y paridad estricta entre entornos), la aplicación cuenta con **2 entornos Docker aislados** mediante `COMPOSE_PROJECT_NAME` (**PRE** y **PRO**), reutilizando la misma imagen publicada en Docker Hub (`lorenzo080/c3-api:1.0`), además de un perfil local **DEV** para depuración con `F5` conectado contra la base de datos de PRE (`4991`):
 
 | Entorno | Archivo `.env` | Proyecto Docker | Puerto HTTP API | Puerto HTTPS API (Local) | Puerto BD Host | Perfil ASP.NET Core | Swagger UI |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -145,16 +146,17 @@ La API ofrece operaciones completas de lectura, creación, actualización y borr
   - `?esImpermeable=true`: Filtra prendas impermeables.
   - `?precioAscendente=true|false`: Ordena por precio ascendente o descendente.
 - `GET /api/prenda/{id}`: Obtiene una prenda por su ID (`200 OK` o `404 Not Found`).
+- `GET /api/prenda/estadisticas`: **Endpoint Estadístico / Agregado**. Calcula total de prendas, stock acumulado, precio medio, máximo, mínimo y recuento agrupado por categoría.
 - `POST /api/prenda`: Crea una nueva prenda validando el DTO (`201 CreatedAtAction`).
 - `PUT /api/prenda/{id}`: Actualiza una prenda existente (`204 NoContent`).
-- `DELETE /api/prenda/{id}`: Elimina una prenda del catálogo (`204 NoContent`).
+- `DELETE /api/prenda/{id}`: Elimina una prenda del catálogo (`204 NoContent` o `409 Conflict` si está referenciada en líneas de pedido).
 
 ### 6.2. Clientes (`/api/cliente`)
 - `GET /api/cliente`: Listado con filtro opcional `?esSocio=true|false`.
 - `GET /api/cliente/{id}`: Obtiene el cliente por su ID.
 - `POST /api/cliente`: Alta de nuevo cliente validando DTO.
 - `PUT /api/cliente/{id}`: Actualización de datos del cliente.
-- `DELETE /api/cliente/{id}`: Baja de cliente.
+- `DELETE /api/cliente/{id}`: Baja de cliente (`409 Conflict` si tiene pedidos asociados).
 - `GET /api/cliente/{id}/pedidos`: **Recurso Relacionado Anidado**. Consulta todos los pedidos realizados por el cliente indicado.
 
 ### 6.3. Pedidos (`/api/pedido`)
@@ -162,14 +164,23 @@ La API ofrece operaciones completas de lectura, creación, actualización y borr
   - `?pagado=true|false`: Filtrar pedidos abonados o pendientes.
   - `?masRecientesPrimero=true|false`: Ordenación cronológica por fecha.
 - `GET /api/pedido/{id}`: Detalle de cabecera de pedido.
-- `POST /api/pedido`: Creación de pedido.
+- `GET /api/pedido/estadisticas`: **Endpoint Estadístico / Agregado**. Calcula total de pedidos, facturación acumulada, importe medio, máximo, mínimo y recuento de pedidos pagados frente a pendientes.
+- `POST /api/pedido`: Creación de pedido (`400 Bad Request` si `ClienteId` no existe).
 - `PUT /api/pedido/{id}`: Actualización de estado o totales.
-- `DELETE /api/pedido/{id}`: Cancelación de pedido.
-- `GET /api/pedido/{id}/lineas`: Consulta las líneas de compra asociadas al pedido.
+- `DELETE /api/pedido/{id}`: Cancelación de pedido (`409 Conflict` si tiene líneas o envíos asociados).
+- `GET /api/pedido/{id}/lineaspedido`: Consulta las líneas de compra asociadas al pedido.
 - `GET /api/pedido/{id}/envios`: Consulta los envíos logísticos asignados al pedido.
 
-### 6.4. Líneas de Pedido (`/api/lineapedido`) y Envíos (`/api/envio`)
-- Endpoints CRUD dedicados para gestión de líneas y expediciones logísticas.
+### 6.4. Envíos (`/api/envio`) y Líneas de Pedido (`/api/lineapedido`)
+- `GET /api/envio`: Listado de envíos con filtro opcional `?entregado=true|false`, más operaciones `GET /{id}`, `POST`, `PUT /{id}` y `DELETE /{id}`.
+- `GET /api/lineapedido/{id}`, `POST /api/lineapedido` y `DELETE /api/lineapedido/{id}` para gestión individual de líneas de pedido.
+
+### 6.5. Control de Integridad Referencial (`SqlException 547`)
+- En operaciones de alta y actualización (`POST` / `PUT`), si se referencia una clave foránea inexistente, la API captura el error SQL `547` y devuelve **`400 Bad Request`**.
+- En operaciones de borrado (`DELETE`), si existen registros hijos dependientes, devuelve **`409 Conflict`**.
+
+### 6.6. Colección de Postman
+El proyecto incluye la colección lista para importar en **[Postman/C3.postman_collection.json](../Postman/C3.postman_collection.json)** organizada en 6 carpetas (las 5 entidades + pruebas de validación y errores `400`/`404`/`409`). Utiliza la variable de colección `{{baseUrl}}` configurada por defecto en `http://localhost:1994` (PRE), fácilmente intercambiable a `http://localhost:1995` (PRO) o `https://localhost:7993` (DEV).
 
 ---
 
@@ -187,9 +198,11 @@ Esta modalidad levanta la API y la base de datos en contenedores Linux idéntico
    cd DWES_AA1
    ```
 
-2. **Levantar los servicios en el entorno de Preproducción (PRE - Puertos 1994 / 4991):**
+2. **Descargar la imagen desde Docker Hub y levantar PRE (Puertos 1994 / 4991):**
+   La imagen oficial de la API está publicada en Docker Hub como **`lorenzo080/c3-api:1.0`**. Para descargarla y arrancar los servicios directamente sin compilar localmente:
    ```powershell
-   docker compose --env-file .env.pre up -d --build
+   docker compose --env-file .env.pre pull
+   docker compose --env-file .env.pre up -d
    ```
    *(Para levantar el entorno de Producción PRO en los puertos `1995` / `5991`, con Swagger deshabilitado):*
    ```powershell
@@ -268,8 +281,10 @@ Resumen de los comandos habituales para operar los entornos Docker y depurar en 
 
 | ¿Qué quieres hacer? | Comando |
 | :--- | :--- |
-| **Levantar PRE completo** (API `1994` + BD `4991`, compilando imagen) | `docker compose --env-file .env.pre up -d --build` |
+| **Descargar imagen desde Docker Hub y levantar PRE** | `docker compose --env-file .env.pre pull` y `docker compose --env-file .env.pre up -d` |
+| **Recompilar localmente y levantar PRE** (API `1994` + BD `4991`) | `docker compose --env-file .env.pre up -d --build` |
 | **Levantar PRO completo** (API `1995` sin Swagger + BD `5991`) | `docker compose --env-file .env.pro up -d` |
+| **Publicar nueva versión en Docker Hub** | `docker build -t lorenzo080/c3-api:1.0 .` y `docker push lorenzo080/c3-api:1.0` |
 | **Parar un entorno SIN borrar datos** (conserva el volumen SQL) | `docker compose --env-file .env.pre down` |
 | **Parar y BORRAR la BD de un entorno** (empezar de cero) | `docker compose --env-file .env.pro down -v` |
 | **Ver contenedores encendidos / todos (incluidos parados)** | `docker ps` / `docker ps -a` |

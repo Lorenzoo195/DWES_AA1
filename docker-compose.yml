@@ -11,7 +11,7 @@ services:
       - red_tienda
 
   api:
-    image: api
+    image: lorenzo080/c3-api:1.0
     build: .
     env_file:
       - ${ENV_FILE:-.env.pre}
