@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="C3.Api/C3.Api.csproj" />
+  <Project Path="C3.Application/C3.Application.csproj" />
+  <Project Path="C3.Core/C3.Core.csproj" />
+  <Project Path="C3.Infrastructure/C3.Infrastructure.csproj" />
+</Solution>
