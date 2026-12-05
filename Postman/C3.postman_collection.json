@@ -1,0 +1,560 @@
+{
+  "info": {
+    "_postman_id": "a1994900-2026-4d77-8a11-c3api0000001",
+    "name": "C3 API (DWES - AA1)",
+    "description": "Colección completa de peticiones HTTP para probar y documentar la API REST C3: CRUD de las 5 entidades, filtros y ordenaciones, recursos relacionados, endpoints de estadísticas y pruebas de validación/errores.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:1994",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Prendas",
+      "item": [
+        {
+          "name": "GET Listar todas las prendas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Prenda",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Prenda"]
+            }
+          }
+        },
+        {
+          "name": "GET Filtrar y ordenar prendas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Prenda?categoria=Chaquetas&esImpermeable=true&precioAscendente=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Prenda"],
+              "query": [
+                { "key": "categoria", "value": "Chaquetas" },
+                { "key": "esImpermeable", "value": "true" },
+                { "key": "precioAscendente", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Obtener prenda por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Prenda/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Prenda", "1"]
+            }
+          }
+        },
+        {
+          "name": "GET Estadísticas de prendas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Prenda/estadisticas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Prenda", "estadisticas"]
+            }
+          }
+        },
+        {
+          "name": "POST Crear prenda",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Guantes Térmicos Summit\",\n  \"categoria\": \"Accesorios\",\n  \"precio\": 59.95,\n  \"stock\": 25,\n  \"esImpermeable\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Prenda",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Prenda"]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar prenda",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Chaqueta Gore-Tex Pro V2\",\n  \"categoria\": \"Chaquetas\",\n  \"precio\": 319.99,\n  \"stock\": 12,\n  \"esImpermeable\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Prenda/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Prenda", "1"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar prenda",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Prenda/4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Prenda", "4"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Clientes",
+      "item": [
+        {
+          "name": "GET Listar todos los clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Cliente",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Cliente"]
+            }
+          }
+        },
+        {
+          "name": "GET Filtrar clientes socios del club",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Cliente?esSocio=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Cliente"],
+              "query": [
+                { "key": "esSocio", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Obtener cliente por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Cliente/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Cliente", "1"]
+            }
+          }
+        },
+        {
+          "name": "GET Pedidos de un cliente (Recurso relacionado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Cliente/1/pedidos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Cliente", "1", "pedidos"]
+            }
+          }
+        },
+        {
+          "name": "POST Crear cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Laura Trail\",\n  \"email\": \"laura@c3.com\",\n  \"esSocioClub\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Cliente",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Cliente"]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Carlos Montañero VIP\",\n  \"email\": \"carlos@email.com\",\n  \"esSocioClub\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Cliente/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Cliente", "1"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Cliente/4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Cliente", "4"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pedidos",
+      "item": [
+        {
+          "name": "GET Listar todos los pedidos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Pedido"]
+            }
+          }
+        },
+        {
+          "name": "GET Filtrar y ordenar pedidos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido?pagado=true&masRecientesPrimero=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Pedido"],
+              "query": [
+                { "key": "pagado", "value": "true" },
+                { "key": "masRecientesPrimero", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Obtener pedido por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Pedido", "1"]
+            }
+          }
+        },
+        {
+          "name": "GET Líneas de un pedido (Recurso relacionado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido/1/lineaspedido",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Pedido", "1", "lineaspedido"]
+            }
+          }
+        },
+        {
+          "name": "GET Envíos de un pedido (Recurso relacionado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido/1/envios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Pedido", "1", "envios"]
+            }
+          }
+        },
+        {
+          "name": "GET Estadísticas de pedidos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido/estadisticas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Pedido", "estadisticas"]
+            }
+          }
+        },
+        {
+          "name": "POST Crear pedido",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PED-2026-004\",\n  \"total\": 149.90,\n  \"pagado\": true,\n  \"clienteId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Pedido"]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar pedido",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PED-2026-002\",\n  \"total\": 89.50,\n  \"pagado\": true,\n  \"clienteId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido/2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Pedido", "2"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar pedido",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido/4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Pedido", "4"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Envíos",
+      "item": [
+        {
+          "name": "GET Listar todos los envíos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Envio",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Envio"]
+            }
+          }
+        },
+        {
+          "name": "GET Filtrar envíos entregados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Envio?entregado=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Envio"],
+              "query": [
+                { "key": "entregado", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Obtener envío por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Envio/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Envio", "1"]
+            }
+          }
+        },
+        {
+          "name": "POST Crear envío",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresa\": \"MRW Urgente\",\n  \"coste\": 7.50,\n  \"entregado\": false,\n  \"pedidoId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Envio",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Envio"]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar envío",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresa\": \"Correos Express\",\n  \"coste\": 4.50,\n  \"entregado\": true,\n  \"pedidoId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Envio/2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Envio", "2"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar envío",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Envio/4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Envio", "4"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Líneas de Pedido",
+      "item": [
+        {
+          "name": "GET Obtener línea de pedido por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/LineaPedido/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "LineaPedido", "1"]
+            }
+          }
+        },
+        {
+          "name": "POST Crear línea de pedido",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cantidad\": 2,\n  \"precioUnitario\": 89.50,\n  \"pedidoId\": 1,\n  \"prendaId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/LineaPedido",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "LineaPedido"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar línea de pedido",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/LineaPedido/4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "LineaPedido", "4"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Pruebas de Validación y Errores",
+      "item": [
+        {
+          "name": "GET Recurso inexistente (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Prenda/999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Prenda", "999"]
+            }
+          }
+        },
+        {
+          "name": "POST Datos inválidos (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"categoria\": \"\",\n  \"precio\": -10,\n  \"stock\": -5,\n  \"esImpermeable\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Prenda",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Prenda"]
+            }
+          }
+        },
+        {
+          "name": "POST Clave foránea inexistente (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresa\": \"SEUR\",\n  \"coste\": 5.00,\n  \"entregado\": false,\n  \"pedidoId\": 999\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Envio",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Envio"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Registro con hijos asociados (409 Conflict)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Cliente/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Cliente", "1"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
