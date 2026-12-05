@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/DWES - AA1.csproj",
+                "${workspaceFolder}/C3.Api/C3.Api.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -19,7 +19,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/DWES - AA1.csproj",
+                "${workspaceFolder}/C3.Api/C3.Api.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -33,7 +33,7 @@
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/DWES - AA1.csproj"
+                "${workspaceFolder}/C3.Api/C3.Api.csproj"
             ],
             "problemMatcher": "$msCompile"
         }

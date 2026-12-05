@@ -51,8 +51,8 @@ public class PedidoController : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("{id}/lineas")]
-    public async Task<ActionResult<List<LineaPedido>>> GetLineasByPedido([FromRoute] int id)
+    [HttpGet("{id}/lineaspedido")]
+    public async Task<ActionResult<List<LineaPedido>>> GetLineasPedidoByPedido([FromRoute] int id)
     {
         var lineas = await _pedidoService.GetLineasByPedidoAsync(id);
         return Ok(lineas);

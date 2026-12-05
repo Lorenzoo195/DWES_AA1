@@ -2,7 +2,7 @@
 
 **Autor:** Lorenzo (`a19949` — Entorno principal PRE: puertos `1994` / `4991`)  
 **Repositorio GitHub:** [DWES_AA1](https://github.com/Lorenzoo195/DWES_AA1.git)  
-**Imagen Docker Hub:** [`lorenzo080/c3-api:1.0`](https://hub.docker.com/r/lorenzo080/c3-api)  
+**Imagen Docker Hub:** [`lorenzo080/c3-api:2.0`](https://hub.docker.com/r/lorenzo080/c3-api) *(también disponible `:1.0`)*  
 
 ---
 
@@ -23,13 +23,15 @@ La plataforma gestiona el ciclo completo de negocio:
 
 - **Framework:** .NET 10.0 (ASP.NET Core Web API).
 - **Acceso a Datos:** **ADO.NET Puro** mediante `Microsoft.Data.SqlClient`, utilizando `SqlConnection`, `SqlCommand` y `SqlDataReader`, garantizando un control granular del rendimiento, transacciones y consultas SQL parametrizadas para prevenir inyecciones SQL.
-- **Patrón de Arquitectura y Clean Code:** 
-  - **Patrón Repositorio** (Repository Pattern): Las interfaces (`IPrendaRepository`, `IClienteRepository`, `IPedidoRepository`, `ILineaPedidoRepository`, `IEnvioRepository`) desacoplan los controladores de la infraestructura de base de datos.
-  - **Método de Extensión de Servicios (`RepositoryExtensions.cs`):** Toda la inyección de dependencias de los repositorios se encapsula de forma limpia mediante `builder.Services.AddRepositories(connectionString!)`, manteniendo `Program.cs` compacto y declarativo.
+- **Arquitectura en 4 Capas (Clean Architecture — solución `C3.slnx`):**
+  - **`C3.Core` (Dominio):** Clase base `EntityBase`, las 5 entidades, DTOs de entrada/filtros e interfaces de repositorio (`IRepositoryBase<T>` + interfaces específicas). Sin dependencias externas.
+  - **`C3.Infrastructure` (Persistencia):** Los 5 repositorios en ADO.NET puro y registro centralizado mediante `AddInfrastructureLayer(connectionString)` en `Extensions/ServiceExtension.cs`.
+  - **`C3.Application` (Lógica de Negocio):** Servicios de aplicación (`PrendaService`, `ClienteService`, `PedidoService`, `EnvioService`, `LineaPedidoService`), mapeo automático con **AutoMapper** (`Mapping/MappingProfile.cs`) y registro mediante `AddApplicationLayer()`.
+  - **`C3.Api` (Presentación):** Controladores delgados (*Skinny Controllers*), manejo global de errores mediante **`ExceptionMiddleware`** (`KeyNotFoundException` → `404`, `SqlException 547` → `400`/`409`, `Exception` → `500`), Swagger y configuración por entornos.
 - **Seguridad en Swagger:** Swagger UI se habilita automáticamente en Desarrollo (`Development`) y Preproducción (`Staging`), pero queda deshabilitado en Producción (`Production`) mediante `if (!app.Environment.IsProduction())`.
 - **Motor de Base de Datos:** **Microsoft SQL Server 2022** (edición Express) desplegado sobre contenedor Docker.
 - **Contenedores y Orquestación:** 
-  - `Dockerfile` con compilación multi-etapa (*multi-stage build*) sobre imágenes oficiales de .NET 10 SDK y Runtime Linux, reduciendo el peso de la imagen final.
+  - `Dockerfile` con compilación multi-etapa (*multi-stage build*) y caché de capas NuGet sobre imágenes oficiales de .NET 10 SDK y Runtime Linux.
   - `.dockerignore` para excluir compilaciones locales (`bin/`, `obj/`), historial `.git/` y archivos `.env` con credenciales antes de construir la imagen.
   - `docker-compose.yml` para orquestar la API y la base de datos dentro de una red privada (`red_tienda`) con volúmenes persistentes aislados por entorno mediante `COMPOSE_PROJECT_NAME`.
 - **Control de Versiones y Metodología:**
@@ -40,7 +42,7 @@ La plataforma gestiona el ciclo completo de negocio:
 
 ## 3. Estrategia de Entornos y Puertos (Twelve-Factor App)
 
-Siguiendo las buenas prácticas industriales de la metodología **Twelve-Factor App** (Factores III, V y X: configuración desacoplada del código fuente, artefacto único inmutable y paridad estricta entre entornos), la aplicación cuenta con **2 entornos Docker aislados** mediante `COMPOSE_PROJECT_NAME` (**PRE** y **PRO**), reutilizando la misma imagen publicada en Docker Hub (`lorenzo080/c3-api:1.0`), además de un perfil local **DEV** para depuración con `F5` conectado contra la base de datos de PRE (`4991`):
+Siguiendo las buenas prácticas industriales de la metodología **Twelve-Factor App** (Factores III, V y X: configuración desacoplada del código fuente, artefacto único inmutable y paridad estricta entre entornos), la aplicación cuenta con **2 entornos Docker aislados** mediante `COMPOSE_PROJECT_NAME` (**PRE** y **PRO**), reutilizando la misma imagen publicada en Docker Hub (`lorenzo080/c3-api:2.0`), además de un perfil local **DEV** para depuración con `F5` conectado contra la base de datos de PRE (`4991`):
 
 | Entorno | Archivo `.env` | Proyecto Docker | Puerto HTTP API | Puerto HTTPS API (Local) | Puerto BD Host | Perfil ASP.NET Core | Swagger UI |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -175,9 +177,10 @@ La API ofrece operaciones completas de lectura, creación, actualización y borr
 - `GET /api/envio`: Listado de envíos con filtro opcional `?entregado=true|false`, más operaciones `GET /{id}`, `POST`, `PUT /{id}` y `DELETE /{id}`.
 - `GET /api/lineapedido/{id}`, `POST /api/lineapedido` y `DELETE /api/lineapedido/{id}` para gestión individual de líneas de pedido.
 
-### 6.5. Control de Integridad Referencial (`SqlException 547`)
-- En operaciones de alta y actualización (`POST` / `PUT`), si se referencia una clave foránea inexistente, la API captura el error SQL `547` y devuelve **`400 Bad Request`**.
-- En operaciones de borrado (`DELETE`), si existen registros hijos dependientes, devuelve **`409 Conflict`**.
+### 6.5. Manejo Global de Excepciones (`ExceptionMiddleware`)
+- **`KeyNotFoundException` → `404 Not Found`:** Lanzada desde los servicios de `C3.Application` cuando un recurso no existe.
+- **`SqlException 547` → `400 Bad Request` / `409 Conflict`:** En operaciones `POST`/`PUT` con clave foránea inexistente devuelve `400 Bad Request`; en operaciones `DELETE` con registros hijos dependientes devuelve `409 Conflict`.
+- **`Exception` → `500 Internal Server Error`:** Respuesta JSON controlada sin exponer detalles internos del servidor.
 
 ### 6.6. Colección de Postman
 El proyecto incluye la colección lista para importar en **[Postman/C3.postman_collection.json](../Postman/C3.postman_collection.json)** organizada en 6 carpetas (las 5 entidades + pruebas de validación y errores `400`/`404`/`409`). Utiliza la variable de colección `{{baseUrl}}` configurada por defecto en `http://localhost:1994` (PRE), fácilmente intercambiable a `http://localhost:1995` (PRO) o `https://localhost:7993` (DEV).
@@ -199,7 +202,7 @@ Esta modalidad levanta la API y la base de datos en contenedores Linux idéntico
    ```
 
 2. **Descargar la imagen desde Docker Hub y levantar PRE (Puertos 1994 / 4991):**
-   La imagen oficial de la API está publicada en Docker Hub como **`lorenzo080/c3-api:1.0`**. Para descargarla y arrancar los servicios directamente sin compilar localmente:
+   La imagen oficial de la API está publicada en Docker Hub como **`lorenzo080/c3-api:2.0`**. Para descargarla y arrancar los servicios directamente sin compilar localmente:
    ```powershell
    docker compose --env-file .env.pre pull
    docker compose --env-file .env.pre up -d
@@ -250,13 +253,13 @@ Esta modalidad permite ejecutar la API directamente sobre Windows con soporte de
 3. **Opción 2B — Ejecución por consola con `dotnet run`:**
    ```powershell
    # Ejecutar en perfil Desarrollo (recomendado en local para no chocar con Docker)
-   dotnet run --launch-profile DEV
+   dotnet run --project C3.Api --launch-profile DEV
 
    # Ejecutar en perfil Preproducción
-   dotnet run --launch-profile PRE
+   dotnet run --project C3.Api --launch-profile PRE
 
    # Ejecutar en perfil Producción
-   dotnet run --launch-profile PRO
+   dotnet run --project C3.Api --launch-profile PRO
    ```
 
 4. **Ajuste Técnico en Producción (`appsettings.Production.json`):**
@@ -284,14 +287,14 @@ Resumen de los comandos habituales para operar los entornos Docker y depurar en 
 | **Descargar imagen desde Docker Hub y levantar PRE** | `docker compose --env-file .env.pre pull` y `docker compose --env-file .env.pre up -d` |
 | **Recompilar localmente y levantar PRE** (API `1994` + BD `4991`) | `docker compose --env-file .env.pre up -d --build` |
 | **Levantar PRO completo** (API `1995` sin Swagger + BD `5991`) | `docker compose --env-file .env.pro up -d` |
-| **Publicar nueva versión en Docker Hub** | `docker build -t lorenzo080/c3-api:1.0 .` y `docker push lorenzo080/c3-api:1.0` |
+| **Publicar nueva versión en Docker Hub** | `docker build -t lorenzo080/c3-api:2.0 .` y `docker push lorenzo080/c3-api:2.0` |
 | **Parar un entorno SIN borrar datos** (conserva el volumen SQL) | `docker compose --env-file .env.pre down` |
 | **Parar y BORRAR la BD de un entorno** (empezar de cero) | `docker compose --env-file .env.pro down -v` |
 | **Ver contenedores encendidos / todos (incluidos parados)** | `docker ps` / `docker ps -a` |
 | **Arrancar o parar un contenedor concreto (equivalente a Play/Stop)** | `docker start dwes-pre-db-1` / `docker stop dwes-pre-api-1` |
 | **Arrancar o parar solo un servicio con Compose (`db` o `api`)** | `docker compose --env-file .env.pre up -d db` / `stop api` |
 | **Ver los logs de la API o de SQL Server** | `docker logs dwes-pre-api-1` *(o `dwes-pre-db-1`)* |
-| **Arrancar en local por consola sin chocar con Docker** | `dotnet run --launch-profile DEV` |
+| **Arrancar en local por consola sin chocar con Docker** | `dotnet run --project C3.Api --launch-profile DEV` |
 
 > **Nota (`docker start` vs `docker run`):** `docker run` crea un contenedor nuevo desde cero a partir de una imagen; para encender un contenedor ya existente que está parado se usa `docker start <nombre_o_id>` (y `docker stop <nombre_o_id>` para pararlo).
 

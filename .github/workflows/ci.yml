@@ -19,10 +19,10 @@ jobs:
         dotnet-version: '10.0.401'
 
     - name: Restore
-      run: dotnet restore "DWES - AA1.csproj"
+      run: dotnet restore "C3.slnx"
 
     - name: Build
-      run: dotnet build "DWES - AA1.csproj" --no-restore --configuration Release
+      run: dotnet build "C3.slnx" --no-restore --configuration Release
 
     - name: Build Docker image
       run: docker build -t api .
